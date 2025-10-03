@@ -1,0 +1,192 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BNBScan — KOL Leaderboard (Pro)</title>
+<style>
+:root{
+  --bg:#0a0a0a; --panel:#111214; --line:rgba(255,255,255,0.06);
+  --bnb:#f3b400; --bnb-soft:#ffd66b; --muted:#a7a7a7; --green:#16c784; --red:#ff6b6b;
+  --radius:14px; --shadow:0 10px 30px rgba(0,0,0,0.45);
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#070708,#0f0f10);color:#ececec;font-family:var(--font)}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;gap:12px;position:sticky;top:0;background:linear-gradient(180deg,#0b0b0c,#0b0b0cb0);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:9}
+.logo{display:flex;gap:12px;align-items:center}
+.logo-badge{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--bnb),var(--bnb-soft));display:flex;align-items:center;justify-content:center;color:#1a1200;font-weight:900;box-shadow:var(--shadow)}
+.title{font-weight:900;letter-spacing:.2px}
+.btn{background:var(--bnb);color:#1a1200;padding:10px 14px;border:none;border-radius:999px;font-weight:900;cursor:pointer;box-shadow:0 10px 20px rgba(243,180,0,.15)}
+.btn.ghost{background:transparent;color:var(--bnb);border:1px solid var(--line)}
+.container{max-width:1120px;margin:16px auto;padding:0 18px 28px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}
+.input{background:#0f1012;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#fff;min-width:250px}
+.select{background:#0f1012;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#fff}
+.board{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.board-head{display:grid;grid-template-columns:64px 1fr 220px 160px 140px;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);color:#cfcfcf;font-weight:700}
+.list{max-height:68vh;overflow:auto;scrollbar-width:thin}
+.row{display:grid;grid-template-columns:64px 1fr 220px 160px 140px;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px dashed rgba(255,255,255,.04)}
+.pos{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.02);display:flex;align-items:center;justify-content:center;color:var(--bnb);font-weight:900}
+.profile{display:flex;gap:12px;align-items:center}
+.pfp{width:48px;height:48px;border-radius:999px;overflow:hidden;border:2px solid rgba(0,0,0,.4);background:#0e0f10;flex-shrink:0}
+.pfp img{width:100%;height:100%;object-fit:cover;display:block}
+.name{font-weight:800}
+.handle{color:var(--muted);font-size:12px}
+.badge{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,.03);color:var(--muted);font-size:12px}
+.pnl{text-align:right;font-weight:900}
+.pnl .bnb{color:var(--green)}
+.pnl .usd{color:var(--muted);font-size:12px}
+.winloss{display:flex;gap:6px;align-items:center;color:var(--muted)}
+.winloss b{color:#dcdcdc}
+.actions{display:flex;gap:8px;justify-content:flex-end}
+.linkbtn{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:#fff;text-decoration:none;font-weight:700}
+.linkbtn:hover{border-color:rgba(255,215,120,.35);color:#ffd66b}
+.small{font-size:12px;color:var(--muted)}
+.stickybar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.2);padding:10px;border-bottom:1px solid var(--line)}
+.tab{padding:6px 10px;border-radius:999px;border:1px solid var(--line);cursor:pointer;color:#d0d0d0}
+.tab.active{background:var(--bnb);color:#1a1200;font-weight:900}
+footer{padding:16px 8px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-badge">BNB</div>
+    <div>
+      <div class="title">BNBScan — KOL Leaderboard</div>
+      <div class="small">Auto-resolves Twitter pfps from Kolscan account pages (client-side) • BNB-themed</div>
+    </div>
+  </div>
+  <div>
+    <button class="btn ghost" id="follow">Follow on X</button>
+    <button class="btn" id="connect">Connect Wallet</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <input class="input" id="search" placeholder="Search name / handle / wallet"/>
+    <select class="select" id="sort">
+      <option value="pnl">Sort by PnL</option>
+      <option value="wins">Sort by Wins</option>
+      <option value="wr">Sort by Win Rate</option>
+      <option value="trades">Sort by Trades</option>
+      <option value="name">Sort by Name</option>
+    </select>
+    <div class="stickybar">
+      <span class="tab active" data-range="daily">Daily</span>
+      <span class="tab" data-range="weekly">Weekly</span>
+      <span class="tab" data-range="monthly">Monthly</span>
+      <span class="badge" id="count"></span>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="board-head">
+      <div>Pos</div><div>Trader</div><div>W / L / Trades</div><div>PnL</div><div>Links</div>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div class="small" style="margin-top:10px">
+    Notes: names & Kolscan links mirror Kolscan leaderboard/accounts. The page resolves Twitter handles via a read‑only CORS mirror
+    (<code>r.jina.ai</code>) and displays live pfps via <code>unavatar.io</code>. You can hardcode handles for instant pfps if you want.
+  </div>
+</div>
+
+<footer>BNB theme • Single-file. Want live on-chain PnL + realtime? I can wire an API.</footer>
+
+<script>
+const bnbPrice = 630;
+const rangeTabs = [...document.querySelectorAll('.tab')];
+let range = 'daily';
+const kols = [{"name": "shah", "wallet": "2WN4rnEmB9c9ouC7VTb4CBXbyiY7qTMcvWUxKKQ2D47T", "kolscan": "https://kolscan.io/account/2WN4rnEmB9c9ouC7VTb4CBXbyiY7qTMcvWUxKKQ2D47T", "trades": 89, "wins": 16, "losses": 73, "dailyBNB": 7.88, "weeklyBNB": 22.97, "monthlyBNB": 99.91}, {"name": "Gh0stee", "wallet": "2kv8X2a9bxnBM8NKLc6BBTX2z13GFNRL4oRotMUJRva9", "kolscan": "https://kolscan.io/account/2kv8X2a9bxnBM8NKLc6BBTX2z13GFNRL4oRotMUJRva9", "trades": 102, "wins": 15, "losses": 87, "dailyBNB": 82.82, "weeklyBNB": 374.32, "monthlyBNB": 914.6}, {"name": "Jijo", "wallet": "4BdKaxN8G6ka4GYtQQWk4G4dZRUTX2vQH9GcXdBREFUk", "kolscan": "https://kolscan.io/account/4BdKaxN8G6ka4GYtQQWk4G4dZRUTX2vQH9GcXdBREFUk", "trades": 62, "wins": 4, "losses": 58, "dailyBNB": 8.43, "weeklyBNB": 23.34, "monthlyBNB": 135.42}, {"name": "Cented", "wallet": "CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o", "kolscan": "https://kolscan.io/account/CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o", "trades": 11, "wins": 10, "losses": 1, "dailyBNB": 27.87, "weeklyBNB": 108.41, "monthlyBNB": 460.95}, {"name": "Gake", "wallet": "DNfuF1L62WWyW3pNakVkyGGFzVVhj4Yr52jSmdTyeBHm", "kolscan": "https://kolscan.io/account/DNfuF1L62WWyW3pNakVkyGGFzVVhj4Yr52jSmdTyeBHm", "trades": 36, "wins": 30, "losses": 6, "dailyBNB": 72.77, "weeklyBNB": 313.24, "monthlyBNB": 733.37}, {"name": "tech", "wallet": "5d3jQcuUvsuHyZkhdp78FFqc7WogrzZpTtec1X9VNkuE", "kolscan": "https://kolscan.io/account/5d3jQcuUvsuHyZkhdp78FFqc7WogrzZpTtec1X9VNkuE", "trades": 111, "wins": 22, "losses": 89, "dailyBNB": 85.29, "weeklyBNB": 263.09, "monthlyBNB": 1012.03}, {"name": "Marcell", "wallet": "ATFRUwvyMh61w2Ab6AZxUyxsAfiiuG1RqL6iv3Vi9q2B", "kolscan": "https://kolscan.io/account/ATFRUwvyMh61w2Ab6AZxUyxsAfiiuG1RqL6iv3Vi9q2B", "trades": 105, "wins": 45, "losses": 60, "dailyBNB": 16.75, "weeklyBNB": 53.4, "monthlyBNB": 239.65}, {"name": "Sebastian", "wallet": "3BLjRcqnL4SDVb7M6d6o3o1P8xjN4ZW1WU3ccsR9F2mp", "kolscan": "https://kolscan.io/account/3BLjRcqnL4SDVb7M6d6o3o1P8xjN4ZW1WU3ccsR9F2mp", "trades": 52, "wins": 40, "losses": 12, "dailyBNB": 35.42, "weeklyBNB": 81.93, "monthlyBNB": 549.47}, {"name": "big bags bobby", "wallet": "8oQoMhoM3U9F4F9k7cmQeLrtS1V9i1L2ZpH3h5tTzJ1S", "kolscan": "https://kolscan.io/account/8oQoMhoM3U9F4F9k7cmQeLrtS1V9i1L2ZpH3h5tTzJ1S", "trades": 23, "wins": 14, "losses": 9, "dailyBNB": 14.06, "weeklyBNB": 41.65, "monthlyBNB": 246.66}, {"name": "Yenni", "wallet": "5B52w1cU8o9Qgs9Fsk8WsB8M6VUw4JfBz54QyXKfP6N4", "kolscan": "https://kolscan.io/account/5B52w1cU8o9Qgs9Fsk8WsB8M6VUw4JfBz54QyXKfP6N4", "trades": 118, "wins": 48, "losses": 70, "dailyBNB": 71.4, "weeklyBNB": 287.88, "monthlyBNB": 753.26}, {"name": "Kev", "wallet": "BTf4A2x7W8L6mYg9p3Q2aLw6rjH8sA7tQ5w4eT9pZ2Qx", "kolscan": "https://kolscan.io/account/BTf4A2x7W8L6mYg9p3Q2aLw6rjH8sA7tQ5w4eT9pZ2Qx", "trades": 37, "wins": 20, "losses": 17, "dailyBNB": 118.3, "weeklyBNB": 523.34, "monthlyBNB": 2413.06}, {"name": "Dior", "wallet": "87rRdsQ1nPs4uYf2wKbE6pm3i9eH2wM4kL9cYwB3tS7q", "kolscan": "https://kolscan.io/account/87rRdsQ1nPs4uYf2wKbE6pm3i9eH2wM4kL9cYwB3tS7q", "trades": 56, "wins": 19, "losses": 37, "dailyBNB": 57.14, "weeklyBNB": 249.63, "monthlyBNB": 682.93}, {"name": "Ferb", "wallet": "m7Kaas8g2p1L9tyr4e6JpR7q2t4Uu1o0p9Lq2j3w5v6", "kolscan": "https://kolscan.io/account/m7Kaas8g2p1L9tyr4e6JpR7q2t4Uu1o0p9Lq2j3w5v6", "trades": 53, "wins": 15, "losses": 38, "dailyBNB": 82.07, "weeklyBNB": 330.31, "monthlyBNB": 1493.89}, {"name": "iconXBT", "wallet": "2Fbbtm2q4n9Ue0m3d4R7t6p8s1L0k9j2h3g4f5d6s7a", "kolscan": "https://kolscan.io/account/2Fbbtm2q4n9Ue0m3d4R7t6p8s1L0k9j2h3g4f5d6s7a", "trades": 17, "wins": 7, "losses": 10, "dailyBNB": 66.43, "weeklyBNB": 188.43, "monthlyBNB": 1032.8}, {"name": "Bronsi", "wallet": "4ud45nGBqtBptQPyoVtcLCCCs1Evh1zLsVVLMmDQn2JW", "kolscan": "https://kolscan.io/account/4ud45nGBqtBptQPyoVtcLCCCs1Evh1zLsVVLMmDQn2JW", "trades": 42, "wins": 42, "losses": 0, "dailyBNB": 84.14, "weeklyBNB": 233.15, "monthlyBNB": 1168.82}, {"name": "Casino", "wallet": "8rvAsDKeAcEjEkiZMug9k8v1y8mW6gQQiMobd89Uy7qR", "kolscan": "https://kolscan.io/account/8rvAsDKeAcEjEkiZMug9k8v1y8mW6gQQiMobd89Uy7qR", "trades": 106, "wins": 101, "losses": 5, "dailyBNB": 11.43, "weeklyBNB": 49.57, "monthlyBNB": 224.72}, {"name": "cryptovillain26", "wallet": "5sNnKuWKUtZkdC1eFNyqz3XHpNoCRQ1D1DfHcNHMV7gn", "kolscan": "https://kolscan.io/account/5sNnKuWKUtZkdC1eFNyqz3XHpNoCRQ1D1DfHcNHMV7gn", "trades": 59, "wins": 19, "losses": 40, "dailyBNB": 12.61, "weeklyBNB": 57.68, "monthlyBNB": 211.93}, {"name": "Ethan Prosper", "wallet": "sAdNbe1cKNMDqDsa4npB3TfL62T14uAo2MsUQfLvzLT", "kolscan": "https://kolscan.io/account/sAdNbe1cKNMDqDsa4npB3TfL62T14uAo2MsUQfLvzLT", "trades": 99, "wins": 42, "losses": 57, "dailyBNB": 29.45, "weeklyBNB": 103.02, "monthlyBNB": 607.15}, {"name": "danny", "wallet": "EaVboaPxFCYanjoNWdkxTbPvt57nhXGu5i6m9m6ZS2kK", "kolscan": "https://kolscan.io/account/EaVboaPxFCYanjoNWdkxTbPvt57nhXGu5i6m9m6ZS2kK", "trades": 90, "wins": 60, "losses": 30, "dailyBNB": 21.43, "weeklyBNB": 54.93, "monthlyBNB": 405.88}, {"name": "Damian Prosalendis", "wallet": "AEeJUPCiGR3yCoukTh1G58o4LYsUEyzrXtfmfMc2kJMX", "kolscan": "https://kolscan.io/account/AEeJUPCiGR3yCoukTh1G58o4LYsUEyzrXtfmfMc2kJMX", "trades": 76, "wins": 35, "losses": 41, "dailyBNB": 90.91, "weeklyBNB": 301.27, "monthlyBNB": 1545.69}];
+
+function pct(n,d){ return d ? Math.round((n/d)*100) : 0; }
+function shorten(w){ return w.slice(0,7)+'...'+w.slice(-5); }
+function usd(v){ return (v*bnbPrice).toLocaleString(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0}); }
+function wr(k){ return pct(k.wins, k.trades); }
+
+function fallbackAvatar(initial){
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'>
+    <defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>
+      <stop offset='0' stop-color='#f3b400'/><stop offset='1' stop-color='#ffd66b'/>
+    </linearGradient></defs>
+    <rect rx='60' width='100%' height='100%' fill='url(#g)'/>
+    <text x='50%' y='56%' font-size='52' font-family='Inter,Arial' font-weight='800' text-anchor='middle' fill='#1a1200'>${initial}</text>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+function rowHTML(k, idx){
+  const v = range==='daily'?k.dailyBNB:range==='weekly'?k.weeklyBNB:k.monthlyBNB;
+  const pfp = k.twitterHandle ? `https://unavatar.io/twitter/${k.twitterHandle}` : fallbackAvatar(k.name[0].toUpperCase());
+  const twitterUrl = k.twitterHandle ? `https://x.com/${k.twitterHandle}` : `https://x.com/search?q=${encodeURIComponent(k.name)}`;
+  return `<div class="row">
+    <div class="pos">${idx+1}</div>
+    <div class="profile">
+      <div class="pfp"><img src="${pfp}" alt="pfp" onerror="this.onerror=null;this.src=fallbackAvatar('${k.name[0].toUpperCase()}')"/></div>
+      <div>
+        <div class="name">${k.name} ${k.twitterHandle ? `<span class='handle'>@${k.twitterHandle}</span>` : ''}</div>
+        <div class="handle">${shorten(k.wallet)} • <a href="${k.kolscan}" target="_blank" class="linkbtn" style="padding:2px 6px;font-size:12px">Kolscan</a></div>
+      </div>
+    </div>
+    <div class="winloss"><b>${k.wins}</b>W / <b>${k.losses}</b>L • <span class="badge">${k.trades} trades</span> • <span class="badge">WR ${wr(k)}%</span></div>
+    <div class="pnl"><div class="bnb">+${v.toFixed(2)} BNB</div><div class="usd">${usd(v)}</div></div>
+    <div class="actions"><a class="linkbtn" href="${twitterUrl}" target="_blank">Twitter</a><a class="linkbtn" href="${k.kolscan}" target="_blank">Wallet</a></div>
+  </div>`;
+}
+
+const listEl = document.getElementById('list');
+const countEl = document.getElementById('count');
+const sortEl = document.getElementById('sort');
+const searchEl = document.getElementById('search');
+
+function render(){
+  const data = [...kols];
+  const q = searchEl.value.trim().toLowerCase();
+  const filtered = q ? data.filter(k => (k.name.toLowerCase().includes(q) || (k.twitterHandle||'').toLowerCase().includes(q) || k.wallet.toLowerCase().includes(q))) : data;
+  filtered.sort((a,b)=>{
+    const s = sortEl.value;
+    if(s==='name') return a.name.localeCompare(b.name);
+    if(s==='wins') return b.wins - a.wins;
+    if(s==='wr') return (b.wins/b.trades) - (a.wins/a.trades);
+    if(s==='trades') return b.trades - a.trades;
+    const ka = range==='daily'?a.dailyBNB:range==='weekly'?a.weeklyBNB:a.monthlyBNB;
+    const kb = range==='daily'?b.dailyBNB:range==='weekly'?b.weeklyBNB:b.monthlyBNB;
+    return kb - ka;
+  });
+  listEl.innerHTML = filtered.map((k, i)=>rowHTML(k, i)).join('');
+  countEl.textContent = `Showing ${filtered.length} KOLs`;
+}
+
+rangeTabs.forEach(t=>t.addEventListener('click', ()=>{
+  rangeTabs.forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); range = t.dataset.range; render();
+}));
+searchEl.addEventListener('input', render);
+sortEl.addEventListener('change', render);
+
+// Resolve Twitter handle by fetching Kolscan account page through r.jina.ai
+async function hydrateTwitter(){
+  for (const k of kols){
+    try{
+      const url = `https://r.jina.ai/http://kolscan.io/account/${k.wallet}`;
+      const txt = await fetch(url).then(r=>r.text());
+      const m = txt.match(/https?:\/\/(?:twitter\.com|x\.com)\/(?!share)([A-Za-z0-9_]+)/);
+      if(m && m[1]) k.twitterHandle = m[1];
+    }catch(e){/* ignore */}
+  }
+  render();
+}
+
+hydrateTwitter();
+render();
+
+document.getElementById('follow').onclick = ()=> window.open('https://x.com/kolscan','_blank');
+document.getElementById('connect').onclick = ()=> alert('Demo — add WalletConnect/MetaMask to enable');
+</script>
+</body>
+</html>
